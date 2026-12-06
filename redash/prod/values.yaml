@@ -1,1 +1,133 @@
 
+image:
+  registry: myregistry.azurecr.io
+  repo: redash
+  tag: "26.3.0-no-downloads"
+# image:
+#   tag: "26.3.0"
+
+postgresql:
+  enabled: false
+
+redis:
+  enabled: true
+  master:
+    nodeSelector:
+      workload: infra
+
+    tolerations:
+      - key: dedicated
+        operator: Equal
+        value: infra
+        effect: NoSchedule
+
+externalPostgreSQLSecret:
+  name: redash
+  key: externalPostgreSQL
+
+redash:
+  selfManagedSecrets: false
+  existingSecret: redash
+  passwordLoginEnabled: "true"
+  scheduledQueryTimeLimit: "180"
+  adhocQueryTimeLimit: "180"
+
+server:
+  env:
+    REDASH_SAML_SCHEME_OVERRIDE: "https"
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "1Gi"
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+
+  nodeSelector:
+    workload: infra
+
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: infra
+      effect: NoSchedule
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: true
+  ingressClassName: nginx-internal
+  hosts:
+    - host: redash.mydomain.ai
+      paths:
+        - /
+  tls:
+    - secretName: mydomaindotai-tls
+      hosts:
+        - redash.mydomain.ai
+
+scheduler:
+  livenessProbe: null
+  readinessProbe: null
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+  nodeSelector:
+    workload: infra
+
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: infra
+      effect: NoSchedule
+
+worker:
+  livenessProbe: null
+  readinessProbe: null
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "768Mi"
+    limits:
+      cpu: "1000m"
+      memory: "1500Mi"
+
+  nodeSelector:
+    workload: infra
+
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: infra
+      effect: NoSchedule
+
+scheduledWorker:
+  livenessProbe: null
+  readinessProbe: null
+
+adhocWorker:
+  livenessProbe: null
+  readinessProbe: null
+
+migrations:
+  nodeSelector:
+    workload: infra
+
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: infra
+      effect: NoSchedule
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
