@@ -1,1 +1,93 @@
 
+image:
+  registry: myregistry.azurecr.io
+  repo: redash
+  tag: "26.3.0-no-downloads"
+
+# image:
+#   tag: "26.3.0"
+
+postgresql:
+  enabled: false
+
+redis:
+  enabled: true
+
+externalPostgreSQLSecret:
+  name: redash
+  key: externalPostgreSQL
+
+redash:
+  selfManagedSecrets: false
+  existingSecret: redash
+  passwordLoginEnabled: "true"
+  scheduledQueryTimeLimit: "180"
+  adhocQueryTimeLimit: "180"
+
+server:
+  env:
+    REDASH_SAML_SCHEME_OVERRIDE: "https"
+
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "1Gi"
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  hosts:
+    - host: redash.qa.mydomain.ai
+      paths:
+        - /
+  tls:
+    - secretName: qa-mydomaindotai-tls
+      hosts:
+        - redash.qa.mydomain.ai
+
+worker:
+  livenessProbe: null
+  readinessProbe: null
+
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "768Mi"
+    limits:
+      cpu: "1000m"
+      memory: "1500Mi"
+
+scheduler:
+  livenessProbe: null
+  readinessProbe: null
+
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+migrations:
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+scheduledWorker:
+  livenessProbe: null
+  readinessProbe: null
+
+adhocWorker:
+  livenessProbe: null
+  readinessProbe: null
